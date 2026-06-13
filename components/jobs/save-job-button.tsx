@@ -2,55 +2,53 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Bookmark, BookmarkCheck } from 'lucide-react'
-import { toggleSaveJob } from '@/app/actions/jobs'
+import { Bookmark, BookmarkCheck, Loader2 } from 'lucide-react'
 
-export function SaveJobButton({
-  jobId,
-  initialSaved = false,
-}: {
+interface SaveJobButtonProps {
   jobId: string
-  initialSaved?: boolean
-}) {
-  const [saved, setSaved] = useState(initialSaved)
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
+  initialSaved: boolean
+}
+
+export function SaveJobButton({ jobId, initialSaved }: SaveJobButtonProps) {
+  const [isSaved, setIsSaved] = useState(initialSaved)
+  const [isLoading, setIsLoading] = useState(false)
 
   const handleToggle = async () => {
-    setLoading(true)
-    const result = await toggleSaveJob(jobId)
-    setLoading(false)
+    setIsLoading(true)
+    try {
+      const method = isSaved ? 'DELETE' : 'POST'
+      const response = await fetch('/api/saved-jobs', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ job_id: jobId }),
+      })
 
-    if ('error' in result && result.error === 'Not authenticated') {
-      router.push('/signin')
-      return
-    }
-
-    if ('saved' in result) {
-      setSaved(result.saved ?? false)
+      if (response.ok) {
+        setIsSaved(!isSaved)
+      }
+    } catch (err) {
+      console.error('Failed to toggle save:', err)
+    } finally {
+      setIsLoading(false)
     }
   }
 
   return (
     <Button
-      variant={saved ? 'default' : 'outline'}
+      variant="outline"
+      className="w-full"
       onClick={handleToggle}
-      disabled={loading}
-      className="gap-2"
+      disabled={isLoading}
     >
-      {saved ? (
-        <>
-          <BookmarkCheck className="h-4 w-4" />
-          Saved
-        </>
+      {isLoading ? (
+        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+      ) : isSaved ? (
+        <BookmarkCheck className="h-4 w-4 mr-2" />
       ) : (
-        <>
-          <Bookmark className="h-4 w-4" />
-          Save Job
-        </>
+        <Bookmark className="h-4 w-4 mr-2" />
       )}
+      {isSaved ? 'Saved' : 'Save Job'}
     </Button>
   )
 }

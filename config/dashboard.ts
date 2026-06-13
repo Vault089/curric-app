@@ -6,7 +6,11 @@ import {
   ShoppingCart,
   Users2,
   Inbox,
-  FileText
+  FileText,
+  Briefcase,
+  Send,
+  User,
+  Users
 } from 'lucide-react';
 
 export interface NavItem {
@@ -22,22 +26,17 @@ export const iconComponents = {
   FileText,
   Package,
   Users2,
-  LineChart
+  LineChart,
+  Briefcase,
+  Send,
+  User,
+  Users
 };
 
 export const navConfig = [
   { href: '/dashboard', icon: 'Inbox', label: 'Dashboard' },
-  // { href: '/dashboard/posts', icon: 'FileText', label: 'Posts' },
-  {
-    href: '/dashboard/customer',
-    icon: 'Users2',
-    label: 'Customers',
-    disabled: true
-  },
-  {
-    href: '/dashboard/analytics',
-    icon: 'LineChart',
-    label: 'Analytics',
-    disabled: true
-  }
+  { href: '/dashboard/applicants', icon: 'Users', label: 'Applicants' },
+  { href: '/dashboard/applications', icon: 'Send', label: 'My Applications' },
+  { href: '/dashboard/jobs', icon: 'Briefcase', label: 'Job Listings' },
+  { href: '/dashboard/profile', icon: 'User', label: 'My Profile' },
 ];

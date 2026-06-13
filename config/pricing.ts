@@ -4,61 +4,45 @@ interface Plan {
   features: string[];
   monthlyPrice: number;
   yearlyPrice: number;
+  highlighted?: boolean;
 }
 
 const pricingPlans: Plan[] = [
   {
-    name: 'Starter',
-    description: 'Kickstart your journey with essential templates and community access.',
+    name: 'Free',
+    description: 'Get started with essential features to find your next teaching position.',
     features: [
-      'Access to basic template library',
-      'Monthly community newsletter',
-      "Entry to our 'Template Exchange' forum",
-      'Random template suggestions',
-      'Template of the month'
+      'Browse all job listings',
+      'Create a basic teacher profile',
+      'Apply to up to 5 jobs per month',
+      'Email notifications for new matches',
+      'Access to job search filters'
     ],
-    monthlyPrice: 900,
-    yearlyPrice: 9000
+    monthlyPrice: 0,
+    yearlyPrice: 0
   },
   {
     name: 'Pro',
-    description: 'For those who need advanced templates and enhanced community engagement.',
+    description: 'For serious teachers who want to maximize their job search and stand out.',
     features: [
-      'Access to premium template library',
-      'Weekly community digest',
-      "Priority access to 'Template Exchange' forum",
-      'Personalized template recommendations',
-      'Monthly expert webinar',
-      "Access to exclusive templates with 20% more features!",
-      'Custom template requests'
+      'Unlimited job applications',
+      'Enhanced profile with video intro',
+      'Priority listing in school searches',
+      'Profile boost in search results',
+      'Advanced analytics on profile views',
+      'Direct messaging with schools',
+      'Custom application templates',
+      'Priority support'
     ],
-    monthlyPrice: 9900,
-    yearlyPrice: 99000
-  },
-  {
-    name: 'Enterprise',
-    description: 'For organizations that require comprehensive templates and dedicated support.',
-    features: [
-      'Unlimited access to all templates',
-      'Daily template updates',
-      "VIP access to 'Template Exchange' forum",
-      'Personalized consulting sessions',
-      'Weekly live Q&A sessions',
-      "Access to the complete template library (unlimited!)",
-      'Templates on demand',
-      "Remove 'Powered by Template Generator'",
-      'Free membership to exclusive community events',
-      'Dedicated support h2otline'
-    ],
-    monthlyPrice: 99900,
-    yearlyPrice: 999000
+    monthlyPrice: 199,
+    yearlyPrice: 1990,
+    highlighted: true
   }
 ];
 
 export default pricingPlans;
 
 import { Tables } from '@/types/db';
-
 type Product = Tables<'products'>;
 type Price = Tables<'prices'>;
 interface ProductWithPrices extends Product {
@@ -67,105 +51,42 @@ interface ProductWithPrices extends Product {
 
 export const dummyPricing: ProductWithPrices[] = [
   {
-    id: 'dummy-basic',
-    name: 'Basic Plan',
-    description: 'For individuals just getting started',
-    prices: [
-      {
-        id: 'dummy-basic-price-month',
-        currency: 'USD',
-        unit_amount: 999,
-        interval: 'month',
-        interval_count: 1,
-        trial_period_days: null,
-        type: 'recurring',
-        active: true,
-        product_id: 'dummy-basic',
-        description: null,
-        metadata: null
-      },
-      {
-        id: 'dummy-basic-price-year',
-        currency: 'USD',
-        unit_amount: 9990,
-        interval: 'year',
-        interval_count: 1,
-        trial_period_days: null,
-        type: 'recurring',
-        active: true,
-        product_id: 'dummy-basic',
-        description: null,
-        metadata: null
-      }
-    ],
+    id: 'curric-free',
+    name: 'Free',
+    description: 'Get started with essential features',
+    prices: [],
     image: null,
     metadata: null,
     active: null
   },
   {
-    id: 'dummy-pro',
-    name: 'Pro Plan',
-    description: 'For growing businesses',
+    id: 'curric-pro',
+    name: 'Pro',
+    description: 'For serious teachers who want to stand out',
     prices: [
       {
-        id: 'dummy-pro-price-month',
-        currency: 'USD',
-        unit_amount: 2999,
+        id: 'curric-pro-price-month',
+        currency: 'usd',
+        unit_amount: 199,
         interval: 'month',
         interval_count: 1,
         trial_period_days: null,
         type: 'recurring',
         active: true,
-        product_id: 'dummy-pro',
+        product_id: 'curric-pro',
         description: null,
         metadata: null
       },
       {
-        id: 'dummy-pro-price-year',
-        currency: 'USD',
-        unit_amount: 29990,
+        id: 'curric-pro-price-year',
+        currency: 'usd',
+        unit_amount: 1990,
         interval: 'year',
         interval_count: 1,
         trial_period_days: null,
         type: 'recurring',
         active: true,
-        product_id: 'dummy-pro',
-        description: null,
-        metadata: null
-      }
-    ],
-    image: null,
-    metadata: null,
-    active: null
-  },
-  {
-    id: 'dummy-enterprise',
-    name: 'Enterprise Plan',
-    description: 'For large organizations',
-    prices: [
-      {
-        id: 'dummy-enterprise-price-month',
-        currency: 'USD',
-        unit_amount: 9999,
-        interval: 'month',
-        interval_count: 1,
-        trial_period_days: null,
-        type: 'recurring',
-        active: true,
-        product_id: 'dummy-enterprise',
-        description: null,
-        metadata: null
-      },
-      {
-        id: 'dummy-enterprise-price-year',
-        currency: 'USD',
-        unit_amount: 99990,
-        interval: 'year',
-        interval_count: 1,
-        trial_period_days: null,
-        type: 'recurring',
-        active: true,
-        product_id: 'dummy-enterprise',
+        product_id: 'curric-pro',
         description: null,
         metadata: null
       }

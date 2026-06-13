@@ -64,13 +64,7 @@ export default async function PublicProfilePage({
     notFound()
   }
 
-  // Only show public profiles to non-owners
-  const { data: { user } } = await supabase.auth.getUser()
-  const isOwner = user?.id === profile.id
-
-  if (!profile.is_public && !isOwner) {
-    notFound()
-  }
+  // Public profiles are visible to everyone — no auth check needed
 
   const youtubeId = profile.video_intro_url ? extractYouTubeId(profile.video_intro_url) : null
   const vimeoId = profile.video_intro_url ? extractVimeoId(profile.video_intro_url) : null
@@ -136,11 +130,6 @@ export default async function PublicProfilePage({
           </div>
         </div>
         <div className="flex gap-2 shrink-0">
-          {isOwner && (
-            <Button asChild variant="outline" size="sm">
-              <Link href="/dashboard/profile">Edit Profile</Link>
-            </Button>
-          )}
           <Button asChild size="sm">
             <a href={`mailto:?subject=Teacher Profile: ${profile.full_name}&body=Check out this teacher profile: ${typeof window !== 'undefined' ? window.location.href : ''}`}>
               <Mail className="h-4 w-4 mr-1.5" />
