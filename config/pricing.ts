@@ -1,98 +1,34 @@
-interface Plan {
+/** Prices are in US cents and must match the prices set up in Stripe. */
+export interface PricingPlan {
   name: string;
   description: string;
   features: string[];
   monthlyPrice: number;
   yearlyPrice: number;
-  highlighted?: boolean;
 }
 
-const pricingPlans: Plan[] = [
-  {
-    name: 'Free',
-    description: 'Get started with essential features to find your next teaching position.',
-    features: [
-      'Browse all job listings',
-      'Create a basic teacher profile',
-      'Apply to up to 5 jobs per month',
-      'Email notifications for new matches',
-      'Access to job search filters'
-    ],
-    monthlyPrice: 0,
-    yearlyPrice: 0
-  },
-  {
-    name: 'Pro',
-    description: 'For serious teachers who want to maximize their job search and stand out.',
-    features: [
-      'Unlimited job applications',
-      'Enhanced profile with video intro',
-      'Priority listing in school searches',
-      'Profile boost in search results',
-      'Advanced analytics on profile views',
-      'Direct messaging with schools',
-      'Custom application templates',
-      'Priority support'
-    ],
-    monthlyPrice: 199,
-    yearlyPrice: 1990,
-    highlighted: true
-  }
-];
+export const freePlan: PricingPlan = {
+  name: 'Free',
+  description: 'Everything you need to start applying.',
+  features: [
+    'Browse all job listings',
+    'Teacher profile with CV and video intro',
+    'Up to 5 applications a month',
+    'A basic draft cover letter to edit',
+    'Recommended jobs based on your profile'
+  ],
+  monthlyPrice: 0,
+  yearlyPrice: 0
+};
 
-export default pricingPlans;
-
-import { Tables } from '@/types/db';
-type Product = Tables<'products'>;
-type Price = Tables<'prices'>;
-interface ProductWithPrices extends Product {
-  prices: Price[];
-}
-
-export const dummyPricing: ProductWithPrices[] = [
-  {
-    id: 'curric-free',
-    name: 'Free',
-    description: 'Get started with essential features',
-    prices: [],
-    image: null,
-    metadata: null,
-    active: null
-  },
-  {
-    id: 'curric-pro',
-    name: 'Pro',
-    description: 'For serious teachers who want to stand out',
-    prices: [
-      {
-        id: 'curric-pro-price-month',
-        currency: 'usd',
-        unit_amount: 199,
-        interval: 'month',
-        interval_count: 1,
-        trial_period_days: null,
-        type: 'recurring',
-        active: true,
-        product_id: 'curric-pro',
-        description: null,
-        metadata: null
-      },
-      {
-        id: 'curric-pro-price-year',
-        currency: 'usd',
-        unit_amount: 1990,
-        interval: 'year',
-        interval_count: 1,
-        trial_period_days: null,
-        type: 'recurring',
-        active: true,
-        product_id: 'curric-pro',
-        description: null,
-        metadata: null
-      }
-    ],
-    image: null,
-    metadata: null,
-    active: null
-  }
-];
+export const proPlan: PricingPlan = {
+  name: 'Pro',
+  description: 'For teachers applying to a lot of jobs.',
+  features: [
+    'Everything in Free',
+    'Unlimited applications',
+    'AI-written cover letters for each job (up to 30 a day)'
+  ],
+  monthlyPrice: 199,
+  yearlyPrice: 1990
+};

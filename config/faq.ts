@@ -4,7 +4,7 @@ export const faqItems = [
   {
     question: 'Is Curric.app free for teachers?',
     answer:
-      'Yes! Curric.app is completely free for teachers. You can create a profile, browse jobs, and apply to positions at no cost.'
+      'You can create a profile, browse jobs and apply on the Free plan at no cost. Pro is an optional paid plan. See the pricing section for what each one includes.'
   },
   {
     question: 'Do I need to be a native English speaker to use Curric.app?',
@@ -24,7 +24,7 @@ export const faqItems = [
   {
     question: 'Can I apply to multiple jobs at once?',
     answer:
-      'Yes. You can apply to as many jobs as you like, one at a time. Each school you apply to can see your profile and CV.'
+      'You apply to jobs one at a time: up to 5 a month on Free, or as many as you like on Pro. Each school you apply to can see your profile and CV.'
   },
   {
     question: 'How do I know if a school is legitimate?',

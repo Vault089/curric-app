@@ -22,6 +22,9 @@ export default function ApplyPage({ params }: ApplyPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiAvailable, setAiAvailable] = useState(false);
+  const [plan, setPlan] = useState<{ pro: boolean; used: number; free_limit: number } | null>(null);
+  const limitReached = Boolean(plan && !plan.pro && plan.used >= plan.free_limit);
 
   const [job, setJob] = useState<{ title?: string; school?: string }>({});
   const jobTitle = job.title || 'this position';
@@ -32,13 +35,14 @@ export default function ApplyPage({ params }: ApplyPageProps) {
     generateCoverLetter();
   }, []);
 
-  const generateCoverLetter = async () => {
+  const generateCoverLetter = async (ai = false) => {
     setIsGenerating(true);
+    setError(null);
     try {
       const response = await fetch('/api/generate-cover-letter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ job_id: params.id })
+        body: JSON.stringify({ job_id: params.id, ai })
       });
       if (response.status === 401) {
         router.replace(`/signin?next=${encodeURIComponent(`/jobs/${params.id}/apply`)}`);
@@ -48,12 +52,15 @@ export default function ApplyPage({ params }: ApplyPageProps) {
       if (!response.ok) {
         setError(data.error || 'We could not load this job.');
       } else {
+        setPlan(data.plan);
+        setAiAvailable(data.ai_available);
         setJob({ title: data.job_title, school: data.school_name });
         setCoverLetter(data.cover_letter);
         setCvHighlights(data.cv_highlights);
       }
     } catch (err) {
       console.error('Failed to generate cover letter:', err);
+      setError('We could not write the letter. Please try again.');
     } finally {
       setIsGenerating(false);
     }
@@ -149,17 +156,17 @@ export default function ApplyPage({ params }: ApplyPageProps) {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="cover_letter">Cover Letter</Label>
-                <Button
+                {aiAvailable && <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={generateCoverLetter}
+                  onClick={() => generateCoverLetter(true)}
                   disabled={isGenerating}
                   className="text-xs"
                 >
                   <RefreshCw className={`h-3 w-3 mr-1 ${isGenerating ? 'animate-spin' : ''}`} />
-                  {isGenerating ? 'Generating...' : 'Regenerate'}
-                </Button>
+                  {isGenerating ? 'Writing...' : 'Write with AI'}
+                </Button>}
               </div>
               <p className="text-sm text-muted-foreground">
                 This draft uses your profile and the job details. Check that everything in it is true,
@@ -179,6 +186,13 @@ export default function ApplyPage({ params }: ApplyPageProps) {
               </p>
             </div>
 
+            {plan && !plan.pro && (
+              <p className="text-sm text-muted-foreground">
+                {plan.used} of {plan.free_limit} free applications used this month.{' '}
+                <Link href="/pricing" className="underline">See Pro</Link>
+              </p>
+            )}
+
             {error && (
               <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
                 {error}
@@ -194,7 +208,7 @@ export default function ApplyPage({ params }: ApplyPageProps) {
               <Button 
                 type="submit" 
                 className="flex-1 gap-2" 
-                disabled={isSubmitting || coverLetter.length < 50}
+                disabled={isSubmitting || isGenerating || limitReached || coverLetter.length < 50}
               >
                 <Send className="h-4 w-4" />
                 {isSubmitting ? 'Submitting...' : 'Submit Application'}

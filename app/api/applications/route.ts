@@ -81,6 +81,12 @@ export async function POST(request: Request) {
     .single();
 
   if (insertError) {
+    if (insertError.message?.includes('free_application_limit')) {
+      return NextResponse.json(
+        { error: 'You have used your 5 free applications this month.' },
+        { status: 403 }
+      );
+    }
     if (insertError.code === '23505') {
       return NextResponse.json({ error: 'You have already applied to this job' }, { status: 409 });
     }

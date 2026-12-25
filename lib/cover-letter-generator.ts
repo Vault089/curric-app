@@ -38,8 +38,12 @@ export interface JobDetails {
   subject?: string;
 }
 
+export function isAIConfigured() {
+  return Boolean(LLM_BASE_URL && LLM_API_KEY && LLM_MODEL);
+}
+
 async function callLLM(prompt: string, maxTokens: number = 1000): Promise<string> {
-  if (!LLM_BASE_URL || !LLM_API_KEY || !LLM_MODEL) return '';
+  if (!isAIConfigured()) return '';
 
   try {
     const response = await fetch(`${LLM_BASE_URL}/chat/completions`, {
@@ -63,6 +67,7 @@ async function callLLM(prompt: string, maxTokens: number = 1000): Promise<string
         max_tokens: maxTokens,
         temperature: 0.7,
       }),
+      signal: AbortSignal.timeout(45_000),
     });
 
     if (!response.ok) {
@@ -78,6 +83,7 @@ async function callLLM(prompt: string, maxTokens: number = 1000): Promise<string
   }
 }
 
+/** Returns an empty string if the AI service fails. */
 export async function generateAICoverLetter(teacher: TeacherProfile, job: JobDetails): Promise<string> {
   const prompt = `Write a cover letter for this teaching application:
 
@@ -109,11 +115,10 @@ Write a personalized cover letter that:
 
 Keep it under 400 words. Do not include "Dear Hiring Manager" - start directly with the opening paragraph.`;
 
-  const letter = await callLLM(prompt, 1200);
-  return letter || generateFallbackCoverLetter(teacher, job);
+  return callLLM(prompt, 1200);
 }
 
-function generateFallbackCoverLetter(teacher: TeacherProfile, job: JobDetails): string {
+export function generateDraftCoverLetter(teacher: TeacherProfile, job: JobDetails): string {
   const name = teacher.full_name || 'Teacher';
   const school = job.school_name || 'your school';
   const city = job.city || job.country;

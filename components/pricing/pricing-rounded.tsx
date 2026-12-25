@@ -1,108 +1,112 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card-header';
-import { useRouter } from 'next/navigation';
-import { Check, Zap, Crown } from 'lucide-react';
-import pricingPlans from '@/config/pricing';
+import { Check } from 'lucide-react';
+import { startProCheckout } from '@/app/actions/billing';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { freePlan, proPlan, type PricingPlan } from '@/config/pricing';
+import { cn } from '@/lib/utils';
 
-export default function PricingRounded() {
-  const router = useRouter();
-  const [billingInterval, setBillingInterval] = useState<'month' | 'year'>('month');
+type Interval = 'month' | 'year';
+
+const yearlySaving = Math.floor(100 - (proPlan.yearlyPrice / (proPlan.monthlyPrice * 12)) * 100);
+
+function PlanCard({
+  plan,
+  interval,
+  highlighted,
+  children
+}: {
+  plan: PricingPlan;
+  interval: Interval;
+  highlighted?: boolean;
+  children: React.ReactNode;
+}) {
+  const price = interval === 'month' ? plan.monthlyPrice : plan.yearlyPrice;
+  return (
+    <div className={cn('rounded-3xl border-2 p-8', highlighted ? 'border-primary shadow-lg' : 'border-border')}>
+      <h3 className="text-2xl font-bold">{plan.name}</h3>
+      <p className="py-4 text-4xl font-bold">
+        ${price === 0 ? '0' : (price / 100).toFixed(2)}
+        {price > 0 && (
+          <span className="text-lg font-normal text-muted-foreground">/{interval === 'month' ? 'month' : 'year'}</span>
+        )}
+      </p>
+      <p className="text-muted-foreground">{plan.description}</p>
+      <div className="mt-6">{children}</div>
+      <ul className="mt-6 space-y-3">
+        {plan.features.map((feature) => (
+          <li key={feature} className="flex items-start gap-2 text-sm">
+            <Check className="mt-0.5 h-4 w-4 shrink-0" />
+            {feature}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function PricingRounded({ proAvailable }: { proAvailable: boolean }) {
+  const [interval, setInterval] = useState<Interval>('month');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const upgrade = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await startProCheckout(interval);
+      if (result.url) {
+        window.location.assign(result.url);
+        return;
+      }
+      setError(result.error ?? 'Something went wrong. Please try again.');
+    } catch {
+      setError('Something went wrong. Please try again.');
+    }
+    setIsLoading(false);
+  };
 
   return (
-    <section className="container mx-auto" id="pricing">
-      <div className="flex flex-col items-center justify-center w-full min-h-screen py-10">
-        <h1 className="text-3xl font-bold text-center">
-          Simple pricing for teachers
-        </h1>
-        <p className="mt-2 text-center text-muted-foreground max-w-xl">
-          Start free and upgrade when you're ready. No hidden fees, no contracts.
-        </p>
+    <section className="container mx-auto flex flex-col items-center py-16" id="pricing">
+      <h2 className="text-center text-3xl font-bold">Simple pricing for teachers</h2>
+      <p className="mt-2 max-w-xl text-center text-muted-foreground">
+        Start free. Upgrade if you need more, and cancel any time.
+      </p>
 
-        <div className="flex items-center justify-center mt-6 space-x-4">
+      <div className="mt-6 flex items-center gap-4" role="group" aria-label="Billing period">
+        {(['month', 'year'] as const).map((option) => (
           <Button
-            className="rounded-4xl"
-            variant={billingInterval === 'month' ? 'default' : 'outline'}
-            onClick={() => setBillingInterval('month')}
+            key={option}
+            variant={interval === option ? 'default' : 'outline'}
+            aria-pressed={interval === option}
+            onClick={() => setInterval(option)}
           >
-            Monthly
+            {option === 'month' ? 'Monthly' : `Yearly (save ${yearlySaving}%)`}
           </Button>
-          <Button
-            className="rounded-4xl"
-            variant={billingInterval === 'year' ? 'default' : 'outline'}
-            onClick={() => setBillingInterval('year')}
-          >
-            Yearly
+        ))}
+      </div>
+
+      <div className="mt-10 grid w-full max-w-4xl gap-6 px-4 md:grid-cols-2">
+        <PlanCard plan={freePlan} interval={interval}>
+          <Link href="/signup" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'w-full')}>
+            Get started free
+          </Link>
+        </PlanCard>
+        <PlanCard plan={proPlan} interval={interval} highlighted>
+          <Button size="lg" className="w-full" onClick={upgrade} disabled={!proAvailable || isLoading}>
+            {!proAvailable ? 'Coming soon' : isLoading ? 'Opening checkout...' : 'Upgrade to Pro'}
           </Button>
-          {billingInterval === 'year' && (
-            <span className="text-sm font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full">
-              Save 17%
-            </span>
+          {proAvailable && (
+            <p className="mt-2 text-xs text-muted-foreground">Renews automatically until you cancel.</p>
           )}
-        </div>
-
-        <div className="grid gap-6 mt-10 md:grid-cols-2 max-w-4xl w-full px-4">
-          {pricingPlans.map((plan) => {
-            const price = billingInterval === 'month' ? plan.monthlyPrice : plan.yearlyPrice;
-            const priceString = price === 0 ? 'Free' : `$${(price / 100).toFixed(2)}`;
-            const period = price === 0 ? '' : billingInterval === 'month' ? '/mo' : '/yr';
-
-            return (
-              <Card
-                key={plan.name}
-                className={`w-full rounded-4xl border-2 ${
-                  plan.highlighted
-                    ? 'border-primary bg-primary/5 shadow-lg'
-                    : 'border-border bg-background'
-                }`}
-              >
-                {plan.highlighted && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1">
-                      <Crown className="h-3 w-3" /> Most Popular
-                    </span>
-                  </div>
-                )}
-                <CardHeader className="rounded-t-4xl flex flex-col justify-center pt-8">
-                  <div className="flex items-center gap-2">
-                    {plan.highlighted ? (
-                      <Zap className="h-6 w-6 text-primary fill-primary" />
-                    ) : (
-                      <Check className="h-6 w-6 text-muted-foreground" />
-                    )}
-                    <CardTitle className="text-2xl font-bold">{plan.name}</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="pb-8">
-                  <div className="text-4xl font-bold py-4">
-                    {priceString}
-                    {period && <span className="text-lg font-normal text-muted-foreground">{period}</span>}
-                  </div>
-                  <p className="mt-2 text-muted-foreground">{plan.description}</p>
-                  <Button
-                    variant={plan.highlighted ? 'default' : 'outline'}
-                    type="button"
-                    onClick={() => router.push('/signup')}
-                    className="mt-6 w-full rounded-4xl"
-                    size="lg"
-                  >
-                    {price === 0 ? 'Get Started Free' : 'Upgrade to Pro'}
-                  </Button>
-                  <ul className="mt-6 space-y-3">
-                    {plan.features.map((feature, index) => (
-                      <li key={index} className="flex items-start space-x-2">
-                        <Check className={`h-4 w-4 mt-0.5 shrink-0 ${plan.highlighted ? 'text-primary' : 'text-muted-foreground'}`} />
-                        <span className="text-sm">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+          {error && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </PlanCard>
       </div>
     </section>
   );

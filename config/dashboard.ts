@@ -10,7 +10,8 @@ import {
   Briefcase,
   Send,
   User,
-  Users
+  Users,
+  CreditCard
 } from 'lucide-react';
 
 export interface NavItem {
@@ -31,7 +32,8 @@ export const iconComponents = {
   Briefcase,
   Send,
   User,
-  Users
+  Users,
+  CreditCard
 };
 
 export const navConfig: NavItem[] = [
@@ -39,4 +41,5 @@ export const navConfig: NavItem[] = [
   { href: '/dashboard/applications', icon: 'Send', label: 'My Applications', role: 'teacher' },
   { href: '/dashboard/jobs', icon: 'Briefcase', label: 'Job Listings', role: 'school' },
   { href: '/dashboard/profile', icon: 'User', label: 'My Profile' },
+  { href: '/dashboard/billing', icon: 'CreditCard', label: 'Plan and billing', role: 'teacher' },
 ];
