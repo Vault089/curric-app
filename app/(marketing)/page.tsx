@@ -1,4 +1,3 @@
-import Testimonials from '@/components/landing-page/testimonials-default';
 import FAQSection from '@/components/landing-page/faq';
 import Hero from '@/components/landing-page/hero';
 import LogoCloud from '@/components/landing-page/logo-cloud-svg';
@@ -13,7 +12,6 @@ export default async function IndexPage() {
         <LogoCloud />
         <FeaturesHover />
         <Pricing />
-        <Testimonials />
       <FAQSection />
     </div>
   );

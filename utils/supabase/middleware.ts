@@ -28,9 +28,8 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // const {
-  //   data: { user },
-  // } = await supabase.auth.getUser()
+  // Refreshes an expired session so signed-in visitors stay signed in.
+  await supabase.auth.getUser()
 
   return supabaseResponse
 }

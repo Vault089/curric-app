@@ -56,7 +56,7 @@ export default async function ApplicationsPage() {
   const { data: applications, error } = await supabase
     .from('applications')
     .select(`
-      *,
+      id, status, created_at,
       job_listings (
         id, title, country, city, job_type, salary_min, salary_max, salary_currency,
         school_profiles (org_name)

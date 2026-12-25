@@ -22,7 +22,7 @@ export default function LogoCloud() {
   return (
     <div>
       <p className="mt-12 text-xs uppercase text-primary text-center font-bold tracking-[0.3em]">
-        Trusted by schools across Asia
+        For every kind of teaching job
       </p>
       <div className="grid grid-cols-2 place-items-center justify-center my-12 sm:mt-8 md:mx-auto md:max-w-3xl sm:grid sm:gap-8 sm:grid-cols-3 lg:grid-cols-6">
         {logos.map((logo) => (

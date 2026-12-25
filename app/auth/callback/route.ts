@@ -1,49 +1,22 @@
-// @ts-nocheck
 import { createClient } from '@/utils/supabase/server';
-import { NextResponse } from 'next/server';
-import { NextRequest } from 'next/server';
-import { getErrorRedirect, getStatusRedirect } from '@/utils/helpers';
+import { NextResponse, type NextRequest } from 'next/server';
+import { getErrorRedirect } from '@/utils/helpers';
 
+/** Finishes sign-in after an email link or an outside provider. */
 export async function GET(request: NextRequest) {
-  // The `/auth/callback` route is required for the server-side auth flow implemented
-  // by the `@supabase/ssr` package. It exchanges an auth code for the user's session.
-  const requestUrl = new URL(request.url);
-  const code = requestUrl.searchParams.get('code');
+  const { origin, searchParams } = new URL(request.url);
+  const code = searchParams.get('code');
+
   if (code) {
-    const supabase = createClient();
-
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-    if (error) {
-      return NextResponse.redirect(
-        getErrorRedirect(
-          `${requestUrl.origin}/signin`,
-          error.name,
-          "Sorry, we weren't able to log you in. Please try again."
-        )
-      );
-    }
-
-    // After email confirmation, write role from user metadata to users table
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      const role = user.user_metadata?.role || 'teacher';
-      const full_name = user.user_metadata?.full_name || user.email?.split('@')[0] || '';
-
-      await supabase.from('users').upsert({
-        id: user.id,
-        full_name: full_name,
-        role: role
-      }).select();
-    }
+    const { error } = await createClient().auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(`${origin}/dashboard`);
   }
 
-  // URL to redirect to after sign in process completes
   return NextResponse.redirect(
-    getStatusRedirect(
-      `${requestUrl.origin}/dashboard/account`,
-      'Success!',
-      'You are now signed in.'
+    getErrorRedirect(
+      `${origin}/signin`,
+      'Sign in failed.',
+      "We couldn't finish signing you in. If you just confirmed your email, sign in with your password."
     )
   );
 }

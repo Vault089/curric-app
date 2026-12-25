@@ -54,17 +54,15 @@ export default async function PublicProfilePage({
 }) {
   const supabase = createClient() as any as any
 
-  const { data: profile, error } = await supabase
-    .from('teacher_profiles')
-    .select('*')
-    .eq('id', params.id)
-    .single()
+  const find = async (table: string) =>
+    (await supabase.from(table).select('*').eq('id', params.id).maybeSingle()).data
 
-  if (error || !profile) {
+  // Database rules limit the full profile to its owner and schools they applied to.
+  const profile = (await find('teacher_profiles')) ?? (await find('public_teacher_profiles'))
+
+  if (!profile) {
     notFound()
   }
-
-  // Public profiles are visible to everyone — no auth check needed
 
   const youtubeId = profile.video_intro_url ? extractYouTubeId(profile.video_intro_url) : null
   const vimeoId = profile.video_intro_url ? extractVimeoId(profile.video_intro_url) : null
@@ -129,14 +127,6 @@ export default async function PublicProfilePage({
             )}
           </div>
         </div>
-        <div className="flex gap-2 shrink-0">
-          <Button asChild size="sm">
-            <a href={`mailto:?subject=Teacher Profile: ${profile.full_name}&body=Check out this teacher profile: ${typeof window !== 'undefined' ? window.location.href : ''}`}>
-              <Mail className="h-4 w-4 mr-1.5" />
-              Contact
-            </a>
-          </Button>
-        </div>
       </div>
 
       <Separator className="mb-8" />
@@ -159,7 +149,7 @@ export default async function PublicProfilePage({
           )}
 
           {/* Video Intro */}
-          {profile.video_intro_url && (
+          {/^https?:\/\//i.test(profile.video_intro_url ?? '') && (
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
@@ -296,7 +286,7 @@ export default async function PublicProfilePage({
             <Card>
               <CardContent className="pt-6">
                 <Button asChild className="w-full" variant="outline">
-                  <a href={profile.cv_url} target="_blank" rel="noopener noreferrer">
+                  <a href={`/api/cv/${profile.id}`} target="_blank" rel="noopener noreferrer">
                     <Download className="h-4 w-4 mr-2" />
                     Download CV
                   </a>

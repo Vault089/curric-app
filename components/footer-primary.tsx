@@ -31,7 +31,8 @@ export default function FooterPrimary() {
         .from('user_email_list')
         .insert([{ email }])
       
-      if (error) throw error
+      // 23505: already on the list, which is fine
+      if (error && error.code !== '23505') throw error
 
       toast({
         title: "Subscribed! 🎉",
@@ -81,32 +82,32 @@ export default function FooterPrimary() {
             <h3 className="text-lg font-bold mb-4">Countries</h3>
             <ul className="space-y-2">
               <li>
-                <AnimatedUnderline href="/jobs?country=south-korea" className="text-primary">
+                <AnimatedUnderline href="/jobs?country=South%20Korea" className="text-primary">
                   South Korea
                 </AnimatedUnderline>
               </li>
               <li>
-                <AnimatedUnderline href="/jobs?country=japan" className="text-primary">
+                <AnimatedUnderline href="/jobs?country=Japan" className="text-primary">
                   Japan
                 </AnimatedUnderline>
               </li>
               <li>
-                <AnimatedUnderline href="/jobs?country=china" className="text-primary">
+                <AnimatedUnderline href="/jobs?country=China" className="text-primary">
                   China
                 </AnimatedUnderline>
               </li>
               <li>
-                <AnimatedUnderline href="/jobs?country=thailand" className="text-primary">
+                <AnimatedUnderline href="/jobs?country=Thailand" className="text-primary">
                   Thailand
                 </AnimatedUnderline>
               </li>
               <li>
-                <AnimatedUnderline href="/jobs?country=taiwan" className="text-primary">
+                <AnimatedUnderline href="/jobs?country=Taiwan" className="text-primary">
                   Taiwan
                 </AnimatedUnderline>
               </li>
               <li>
-                <AnimatedUnderline href="/jobs?country=vietnam" className="text-primary">
+                <AnimatedUnderline href="/jobs?country=Vietnam" className="text-primary">
                   Vietnam
                 </AnimatedUnderline>
               </li>
@@ -116,28 +117,8 @@ export default function FooterPrimary() {
             <h3 className="text-lg font-bold mb-4">Company</h3>
             <ul className="space-y-2">
               <li>
-                <AnimatedUnderline href="/about" className="text-primary">
-                  About Us
-                </AnimatedUnderline>
-              </li>
-              <li>
                 <AnimatedUnderline href="/blog" className="text-primary">
                   Blog
-                </AnimatedUnderline>
-              </li>
-              <li>
-                <AnimatedUnderline href="/contact" className="text-primary">
-                  Contact
-                </AnimatedUnderline>
-              </li>
-              <li>
-                <AnimatedUnderline href="/privacy" className="text-primary">
-                  Privacy Policy
-                </AnimatedUnderline>
-              </li>
-              <li>
-                <AnimatedUnderline href="/terms" className="text-primary">
-                  Terms of Service
                 </AnimatedUnderline>
               </li>
             </ul>
@@ -173,7 +154,7 @@ export default function FooterPrimary() {
             <LogInIcon className="h-6 w-6" />
             <span className="text-xl font-bold">Curric.app</span>
           </div>
-          <p className="text-gray-500 mt-4 md:mt-0">© Curric.app 2024. All rights reserved.</p>
+          <p className="text-gray-500 mt-4 md:mt-0">© {new Date().getFullYear()} Curric.app</p>
         </div>
       </div>
     </footer>

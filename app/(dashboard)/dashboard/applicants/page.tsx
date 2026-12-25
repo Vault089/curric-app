@@ -4,37 +4,12 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ApplicantReview } from '@/components/jobs/applicant-review';
 import { Button } from '@/components/ui/button';
 import { 
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow 
 } from '@/components/ui/table';
 import { Users, Briefcase, Eye, CheckCircle, XCircle, Clock, Mail, GraduationCap, Award, MapPin } from 'lucide-react';
-
-function statusIcon(status: string) {
-  switch (status) {
-    case 'pending': return <Clock className="h-4 w-4 text-yellow-500" />;
-    case 'reviewed': return <Eye className="h-4 w-4 text-blue-500" />;
-    case 'shortlisted': return <CheckCircle className="h-4 w-4 text-green-500" />;
-    case 'interview': return <CheckCircle className="h-4 w-4 text-green-600" />;
-    case 'offered': return <CheckCircle className="h-4 w-4 text-green-700" />;
-    case 'accepted': return <CheckCircle className="h-4 w-4 text-green-800" />;
-    case 'rejected': return <XCircle className="h-4 w-4 text-red-500" />;
-    default: return <Clock className="h-4 w-4 text-gray-400" />;
-  }
-}
-
-function statusColor(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-  switch (status) {
-    case 'pending': return 'secondary';
-    case 'reviewed': return 'default';
-    case 'shortlisted': return 'default';
-    case 'interview': return 'default';
-    case 'offered': return 'default';
-    case 'accepted': return 'default';
-    case 'rejected': return 'destructive';
-    default: return 'outline';
-  }
-}
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return '-';
@@ -87,9 +62,9 @@ export default async function SchoolApplicationsPage() {
   const { data: applications } = await supabase
     .from('applications')
     .select(`
-      *,
+      id, job_id, teacher_id, status, cover_letter, created_at,
       job_listings (id, title, country, city),
-      teacher_profiles (full_name, email, nationality, current_country, city, highest_education, years_experience, certifications, languages, bio)
+      teacher_profiles (full_name, email, nationality, current_country, city, highest_education, years_experience, certifications, languages, bio, cv_url)
     `)
     .in('job_id', jobIds)
     .order('created_at', { ascending: false });
@@ -235,12 +210,11 @@ export default async function SchoolApplicationsPage() {
                                 </div>
                               </TableCell>
                               <TableCell>
-                                <div className="flex items-center gap-2">
-                                  {statusIcon(app.status)}
-                                  <Badge variant={statusColor(app.status)}>
-                                    {app.status}
-                                  </Badge>
-                                </div>
+                                <ApplicantReview
+                                  applicationId={app.id}
+                                  status={app.status}
+                                  coverLetter={app.cover_letter}
+                                />
                               </TableCell>
                               <TableCell className="hidden md:table-cell text-muted-foreground text-sm">
                                 {formatDate(app.created_at)}
@@ -250,6 +224,11 @@ export default async function SchoolApplicationsPage() {
                                   <Link href={`/profile/${app.teacher_id}`}>
                                     <Button variant="ghost" size="sm">Profile</Button>
                                   </Link>
+                                  {teacher?.cv_url && (
+                                    <a href={`/api/cv/${app.teacher_id}`} target="_blank" rel="noopener noreferrer">
+                                      <Button variant="ghost" size="sm">CV</Button>
+                                    </a>
+                                  )}
                                 </div>
                               </TableCell>
                             </TableRow>

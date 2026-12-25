@@ -5,6 +5,12 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  // CV and photo uploads go through server actions, which default to 1 MB.
+  experimental: { serverActions: { bodySizeLimit: '4.5mb' } },
+  // The docs section is still the starter template's.
+  async redirects() {
+    return [{ source: '/docs/:path*', destination: '/', permanent: false }];
+  },
   images: {
     remotePatterns: [
       {
@@ -19,7 +25,7 @@ const config = {
       },
       {
         protocol: 'https',
-        hostname: 'llmgwifgtszjgjlzlwjq.supabase.co',
+        hostname: '*.supabase.co',
         port: ''
       }
     ]

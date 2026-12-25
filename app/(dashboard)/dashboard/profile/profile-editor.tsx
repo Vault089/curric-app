@@ -157,7 +157,7 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
 
   const [avatarPreview, setAvatarPreview] = useState(profile.avatar_url || '')
   const [cvName, setCvName] = useState(
-    profile.cv_url ? profile.cv_url.split('/').pop()?.split('?')[0]?.split('/').pop() || 'CV uploaded' : ''
+    profile.cv_url ? profile.cv_url.split('/').pop()?.replace(/^\d+-/, '') || 'CV uploaded' : ''
   )
 
   // Form state
@@ -179,7 +179,7 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
       : (profile.preferred_job_types as string) || '',
     min_salary_usd: profile.min_salary_usd?.toString() || '',
     video_intro_url: profile.video_intro_url || '',
-    is_public: profile.is_public ?? true,
+    is_public: profile.is_public ?? false,
   })
 
   const updateField = (field: keyof ProfileFormData, value: string | boolean) => {
@@ -212,8 +212,8 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
       toast({ title: 'Error', description: 'Please upload an image file.', variant: 'destructive' })
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: 'Error', description: 'Image must be under 5MB.', variant: 'destructive' })
+    if (file.size > 4 * 1024 * 1024) {
+      toast({ title: 'Error', description: 'Image must be under 4MB.', variant: 'destructive' })
       return
     }
 
@@ -253,8 +253,8 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
       toast({ title: 'Error', description: 'Please upload a PDF or Word document.', variant: 'destructive' })
       return
     }
-    if (file.size > 10 * 1024 * 1024) {
-      toast({ title: 'Error', description: 'File must be under 10MB.', variant: 'destructive' })
+    if (file.size > 4 * 1024 * 1024) {
+      toast({ title: 'Error', description: 'File must be under 4MB.', variant: 'destructive' })
       return
     }
 
@@ -577,7 +577,7 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
                   <p className="text-sm font-medium">{cvName}</p>
                   {profile.cv_url && (
                     <a
-                      href={profile.cv_url}
+                      href={`/api/cv/${profile.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs text-muted-foreground hover:underline"

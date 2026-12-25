@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { formatJobType, formatSalary } from '@/lib/job-format'
 import { MapPin, Building2, Clock, DollarSign } from 'lucide-react'
 
 type JobListing = {
@@ -21,21 +22,6 @@ type JobListing = {
     logo_url: string | null
     is_verified: boolean | null
   } | null
-}
-
-function formatJobType(type: string): string {
-  return type
-    .split('_')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join('-')
-}
-
-function formatSalary(min: number | null, max: number | null, currency: string | null): string {
-  const cur = currency || 'USD'
-  if (min && max) return `$${min.toLocaleString()} - $${max.toLocaleString()} ${cur}`
-  if (min) return `From $${min.toLocaleString()} ${cur}`
-  if (max) return `Up to $${max.toLocaleString()} ${cur}`
-  return 'Salary negotiable'
 }
 
 function timeAgo(dateStr: string | null): string {

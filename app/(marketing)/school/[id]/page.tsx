@@ -73,7 +73,7 @@ export default async function SchoolProfilePage({ params }: { params: { id: stri
             </div>
           )}
 
-          {school.website && (
+          {/^https?:\/\//i.test(school.website ?? '') && (
             <div>
               <h2 className="text-lg font-semibold mb-3">Website</h2>
               <a href={school.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">

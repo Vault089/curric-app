@@ -4,12 +4,13 @@ import { ChangeEvent, useRef, useState, useTransition } from "react";
 import { toast } from "@/components/ui/use-toast";
 import Image from "next/image";
 import { uploadImage } from "@/utils/supabase/storage/client";
+import { createClient } from "@/utils/supabase/client";
 import { convertBlobUrlToFile } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useRouter } from 'next/navigation';
 
 export function ImageUpload({ user }: { user: any }) {
-  const [avatarUrl, setAvatarUrl] = useState(`${user.avatar_url}?t=${Date.now()}`);
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || '');
   const [imageUrl, setImageUrl] = useState("");
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
@@ -42,7 +43,7 @@ export function ImageUpload({ user }: { user: any }) {
       const imageFile = await convertBlobUrlToFile(imageUrl);
       const { imageUrl: uploadedImageUrl, error } = await uploadImage({
         file: imageFile,
-        bucket: "avatar",
+        bucket: "avatars",
         folder: user.id,
       });
       if (error) {
@@ -53,12 +54,16 @@ export function ImageUpload({ user }: { user: any }) {
         return;
       }
       if (uploadedImageUrl) {
-        setAvatarUrl(`${uploadedImageUrl}?t=${Date.now()}`);
-        await fetch('/api/update-avatar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: user.id, avatarUrl: uploadedImageUrl }),
-        });
+        const newAvatarUrl = `${uploadedImageUrl}?t=${Date.now()}`;
+        const { error: saveError } = await (createClient() as any)
+          .from('users')
+          .update({ avatar_url: newAvatarUrl })
+          .eq('id', user.id);
+        if (saveError) {
+          toast({ title: 'Image not saved', variant: 'destructive' });
+          return;
+        }
+        setAvatarUrl(newAvatarUrl);
         toast({
           title: "Successfully uploaded image",
           variant: "default",
@@ -74,7 +79,7 @@ export function ImageUpload({ user }: { user: any }) {
       <span className="text-sm font-medium">Avatar Image</span>
       <div className="ml-1 w-24 h-24 rounded-lg overflow-hidden border-2 border-primary p-0.5">
       <Image 
-        src={imageUrl || avatarUrl || '/default-avatar.png'} 
+        src={imageUrl || avatarUrl || '/android-chrome-192x192.png'} 
         width={96} 
         height={96} 
         alt="User Avatar" 

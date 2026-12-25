@@ -2,6 +2,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/notifications';
+import { getURL } from '@/utils/helpers';
 
 const STATUS_MESSAGES: Record<string, { subject: string; body: string }> = {
   reviewed: {
@@ -66,8 +67,7 @@ Good luck!
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Curric.app — Find your next teaching position
-https://curric-app.vercel.app`,
+Curric.app — Find your next teaching position`,
   };
 }
 
@@ -131,7 +131,7 @@ export async function PATCH(request: Request) {
         status,
         country: job.country,
         city: job.city,
-        dashboardUrl: 'https://curric-app.vercel.app/dashboard/applications',
+        dashboardUrl: getURL('/dashboard/applications'),
       });
       
       if (email) {

@@ -1,130 +1,127 @@
-// @ts-nocheck
 import { createClient } from '@/utils/supabase/server';
+import { createAdminClient } from '@/utils/supabase/admin-client';
 import { NextResponse } from 'next/server';
-import { sendEmail, buildApplicationNotification, buildTeacherConfirmation } from '@/lib/notifications';
+import {
+  sendEmail,
+  buildApplicationNotification,
+  buildTeacherConfirmation
+} from '@/lib/notifications';
+
+const MAX_COVER_LETTER = 5000;
+
+/** The school's contact address, or the address it signed up with. */
+async function getSchoolEmail(schoolId: string, contactEmail: string | null) {
+  if (contactEmail) return contactEmail;
+  try {
+    const { data } = await createAdminClient().auth.admin.getUserById(schoolId);
+    return data.user?.email ?? null;
+  } catch (error) {
+    console.error('Could not look up the school email:', error);
+    return null;
+  }
+}
 
 export async function POST(request: Request) {
   const supabase = createClient() as any;
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  
-  if (authError || !user) {
+  if (!user) {
+    return NextResponse.json({ error: 'You must be signed in to apply' }, { status: 401 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const jobId = body?.job_id;
+  const coverLetter = typeof body?.cover_letter === 'string' ? body.cover_letter.trim() : '';
+
+  if (!jobId) {
+    return NextResponse.json({ error: 'Job ID is required' }, { status: 400 });
+  }
+  if (coverLetter.length < 50) {
+    return NextResponse.json({ error: 'Cover letter must be at least 50 characters' }, { status: 400 });
+  }
+  if (coverLetter.length > MAX_COVER_LETTER) {
     return NextResponse.json(
-      { error: 'You must be signed in to apply' },
-      { status: 401 }
+      { error: `Cover letter must be under ${MAX_COVER_LETTER} characters` },
+      { status: 400 }
     );
   }
 
-  const body = await request.json();
-  const { job_id, cover_letter } = body;
-
-  if (!job_id) {
-    return NextResponse.json({ error: 'Job ID is required' }, { status: 400 });
-  }
-
-  if (!cover_letter || cover_letter.length < 50) {
-    return NextResponse.json({ error: 'Cover letter must be at least 50 characters' }, { status: 400 });
-  }
-
-  // Get job with school info
-  const { data: job, error: jobError } = await supabase
-    .from('job_listings')
-    .select('id, status, title, country, city, school_id, school_profiles (org_name, contact_email)')
-    .eq('id', job_id)
-    .single();
-
-  if (jobError || !job) {
-    return NextResponse.json({ error: 'Job not found' }, { status: 404 });
-  }
-
-  if (job.status !== 'active') {
-    return NextResponse.json({ error: 'This job is no longer accepting applications' }, { status: 400 });
-  }
-
-  // Check duplicate
-  const { data: existingApplication } = await supabase
-    .from('applications').select('id')
-    .eq('job_id', job_id).eq('teacher_id', user.id)
-    .single();
-
-  if (existingApplication) {
-    return NextResponse.json({ error: 'You have already applied to this job' }, { status: 400 });
-  }
-
-  // Get teacher profile
   const { data: teacher } = await supabase
     .from('teacher_profiles')
     .select('full_name, email')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
-  const teacherName = teacher?.full_name || user.email?.split('@')[0] || 'Teacher';
-  const teacherEmail = teacher?.email || user.email || '';
+  if (!teacher) {
+    return NextResponse.json({ error: 'Only teacher accounts can apply for jobs' }, { status: 403 });
+  }
 
-  // Create application
+  const { data: job } = await supabase
+    .from('job_listings')
+    .select('id, status, title, country, city, school_id, external_url, school_profiles (org_name, contact_email)')
+    .eq('id', jobId)
+    .maybeSingle();
+
+  if (!job) {
+    return NextResponse.json({ error: 'Job not found' }, { status: 404 });
+  }
+  if (job.status !== 'active') {
+    return NextResponse.json({ error: 'This job is no longer accepting applications' }, { status: 400 });
+  }
+  if (job.external_url) {
+    return NextResponse.json({ error: 'Apply for this job on the original advert' }, { status: 400 });
+  }
+
   const { data: application, error: insertError } = await supabase
     .from('applications')
-    .insert({
-      job_id,
-      teacher_id: user.id,
-      cover_letter,
-      status: 'pending'
-    })
-    .select()
+    .insert({ job_id: job.id, teacher_id: user.id, cover_letter: coverLetter })
+    .select('id, status, created_at')
     .single();
 
   if (insertError) {
+    if (insertError.code === '23505') {
+      return NextResponse.json({ error: 'You have already applied to this job' }, { status: 409 });
+    }
     console.error('Application insert error:', insertError);
     return NextResponse.json({ error: 'Failed to submit application' }, { status: 500 });
   }
 
-  // Increment application count
-  await supabase.rpc('increment_application_count', { job_id });
+  const schoolName = job.school_profiles?.org_name || 'the school';
+  const teacherEmail = teacher.email || user.email || '';
+  const schoolEmail = await getSchoolEmail(job.school_id, job.school_profiles?.contact_email ?? null);
 
-  // Send email notifications (non-blocking)
-  const school = job.school_profiles as any;
-  const schoolEmail = school?.contact_email;
-  const schoolName = school?.org_name || 'the school';
+  const [schoolNotified, teacherNotified] = await Promise.all([
+    schoolEmail
+      ? sendEmail(
+          buildApplicationNotification({
+            schoolEmail,
+            teacherName: teacher.full_name,
+            teacherEmail,
+            jobTitle: job.title,
+            schoolName,
+            coverLetter
+          })
+        )
+      : false,
+    teacherEmail
+      ? sendEmail(
+          buildTeacherConfirmation({
+            teacherName: teacher.full_name,
+            teacherEmail,
+            jobTitle: job.title,
+            schoolName,
+            country: job.country,
+            city: job.city
+          })
+        )
+      : false
+  ]);
 
-  // Notify school
-  if (schoolEmail) {
-    try {
-      await sendEmail(buildApplicationNotification({
-        teacherName,
-        teacherEmail,
-        jobTitle: job.title,
-        schoolName,
-        coverLetter,
-        profileUrl: teacherEmail ? `https://curric-app.vercel.app/profile/${user.id}` : undefined,
-      }));
-    } catch (e) {
-      console.error('School notification failed:', e);
-    }
-  }
-
-  // Confirm to teacher
-  if (teacherEmail) {
-    try {
-      const confirmation = buildTeacherConfirmation({
-        teacherName,
-        jobTitle: job.title,
-        schoolName,
-        country: job.country,
-        city: job.city,
-      });
-      confirmation.to = teacherEmail;
-      await sendEmail(confirmation);
-    } catch (e) {
-      console.error('Teacher confirmation failed:', e);
-    }
-  }
-
-  return NextResponse.json({ 
-    success: true, 
+  return NextResponse.json({
+    success: true,
     application,
-    notifications: {
-      school: schoolEmail ? 'sent' : 'no email on file',
-      teacher: teacherEmail ? 'sent' : 'no email on file',
-    }
+    notifications: { school: schoolNotified, teacher: teacherNotified }
   });
 }

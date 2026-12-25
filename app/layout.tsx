@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: siteConfig.name,
     description: siteConfig.description,
-    images: [`${siteConfig.url}/og.jpg`],
+    images: ['/og.jpg'],
     creator: '@curric_app'
   },
   icons: {
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     shortcut: '/favicon-16x16.png',
     apple: '/apple-touch-icon.png'
   },
-  manifest: `${siteConfig.url}/site.webmanifest`
+  manifest: '/site.webmanifest'
 };
 
 export default async function RootLayout({ children }: PropsWithChildren) {

@@ -12,10 +12,9 @@ import Link from 'next/link';
 
 interface ApplyPageProps {
   params: { id: string };
-  searchParams: { title?: string; school?: string };
 }
 
-export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
+export default function ApplyPage({ params }: ApplyPageProps) {
   const router = useRouter();
   const [coverLetter, setCoverLetter] = useState('');
   const [cvHighlights, setCvHighlights] = useState('');
@@ -24,8 +23,9 @@ export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const jobTitle = searchParams.title || 'this position';
-  const schoolName = searchParams.school || 'the school';
+  const [job, setJob] = useState<{ title?: string; school?: string }>({});
+  const jobTitle = job.title || 'this position';
+  const schoolName = job.school || 'the school';
 
   // Auto-generate cover letter on load
   useEffect(() => {
@@ -40,8 +40,15 @@ export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ job_id: params.id })
       });
+      if (response.status === 401) {
+        router.replace(`/signin?next=${encodeURIComponent(`/jobs/${params.id}/apply`)}`);
+        return;
+      }
       const data = await response.json();
-      if (response.ok) {
+      if (!response.ok) {
+        setError(data.error || 'We could not load this job.');
+      } else {
+        setJob({ title: data.job_title, school: data.school_name });
         setCoverLetter(data.cover_letter);
         setCvHighlights(data.cv_highlights);
       }
@@ -93,7 +100,7 @@ export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
             </div>
             <h1 className="text-2xl font-bold mb-2">Application Submitted!</h1>
             <p className="text-muted-foreground mb-6">
-              Your personalized application for <strong>{jobTitle}</strong> at <strong>{schoolName}</strong> has been sent.
+              Your application for <strong>{jobTitle}</strong> at <strong>{schoolName}</strong> has been sent.
               {schoolName !== 'the school' && ` ${schoolName} will review your application and get back to you.`}
             </p>
             <div className="flex gap-3 justify-center">
@@ -127,7 +134,7 @@ export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
             Apply for {jobTitle}
           </CardTitle>
           <CardDescription>
-            at {schoolName} — we've generated a personalized cover letter for you
+            at {schoolName}. Here is a draft cover letter to start from.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -155,14 +162,15 @@ export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
                 </Button>
               </div>
               <p className="text-sm text-muted-foreground">
-                This cover letter was personalized based on your profile and the job requirements.
-                Edit it to add your own touch before submitting.
+                This draft uses your profile and the job details. Check that everything in it is true,
+                then make it your own before you submit.
               </p>
               <Textarea
                 id="cover_letter"
                 value={coverLetter}
                 onChange={(e) => setCoverLetter(e.target.value)}
                 rows={14}
+                maxLength={5000}
                 className="resize-y font-mono text-sm"
                 required
               />

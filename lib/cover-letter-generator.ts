@@ -4,8 +4,9 @@
  * Generates personalized cover letters based on teacher profile + job details
  */
 
-const LLM_BASE_URL = 'https://token-plan-sgp.xiaomimimo.com/v1';
-const LLM_API_KEY = process.env.LLM_API_KEY || 'tp-s110btnznceojp60o1kv95mvfmaixugl6mwuy0fievkwfib6';
+const LLM_BASE_URL = process.env.LLM_BASE_URL;
+const LLM_API_KEY = process.env.LLM_API_KEY;
+const LLM_MODEL = process.env.LLM_MODEL;
 
 export interface TeacherProfile {
   full_name: string;
@@ -19,7 +20,6 @@ export interface TeacherProfile {
   years_experience?: number;
   languages?: string[];
   specializations?: string[];
-  cv_content?: string;
 }
 
 export interface JobDetails {
@@ -39,6 +39,8 @@ export interface JobDetails {
 }
 
 async function callLLM(prompt: string, maxTokens: number = 1000): Promise<string> {
+  if (!LLM_BASE_URL || !LLM_API_KEY || !LLM_MODEL) return '';
+
   try {
     const response = await fetch(`${LLM_BASE_URL}/chat/completions`, {
       method: 'POST',
@@ -47,11 +49,11 @@ async function callLLM(prompt: string, maxTokens: number = 1000): Promise<string
         'Authorization': `Bearer ${LLM_API_KEY}`,
       },
       body: JSON.stringify({
-        model: 'mimo-v2.5',
+        model: LLM_MODEL,
         messages: [
           {
             role: 'system',
-            content: 'You are a professional cover letter writer for ESL teaching positions. Write personalized, compelling cover letters that highlight the teacher strengths while matching the job requirements. Keep the tone professional but warm. Do not use generic phrases - be specific about the teacher qualifications and the school position. Output only the cover letter text, no headers or labels.'
+            content: 'You are a professional cover letter writer for ESL teaching positions. Write personalized, compelling cover letters that highlight the teacher strengths while matching the job requirements. Keep the tone professional but warm. Do not use generic phrases - be specific about the teacher qualifications and the school position. Never invent facts, experience or qualifications that are not in the teacher profile. Output only the cover letter text, no headers or labels.'
           },
           {
             role: 'user',
@@ -88,8 +90,6 @@ TEACHER PROFILE:
 - Certifications: ${teacher.certifications?.join(', ') || 'None listed'}
 - Languages: ${teacher.languages?.join(', ') || 'English'}
 - Bio: ${teacher.bio || 'Not provided'}
-${teacher.cv_content ? `- CV Content: ${teacher.cv_content.substring(0, 2000)}` : ''}
-- Bio: ${teacher.bio || 'Not provided'}
 
 JOB DETAILS:
 - Position: ${job.title}
@@ -122,9 +122,9 @@ function generateFallbackCoverLetter(teacher: TeacherProfile, job: JobDetails): 
 
 I am writing to express my strong interest in the ${job.title} position at ${school} in ${city}, ${job.country}.
 
-With ${teacher.years_experience || 0} years of experience teaching English abroad, I have developed a deep understanding of cross-cultural classroom dynamics and effective language acquisition methodologies. ${teacher.highest_education ? `I hold a ${teacher.highest_education}${teacher.degree_field ? ` in ${teacher.degree_field}` : ''}.` : ''}
+${teacher.years_experience ? `I have ${teacher.years_experience} years of teaching experience. ` : ''}${teacher.highest_education ? `I hold a ${teacher.highest_education}${teacher.degree_field ? ` in ${teacher.degree_field}` : ''}.` : ''}
 
-${teacher.certifications?.length ? `I am certified in ${teacher.certifications.join(', ')}. ` : ''}I specialize in English language teaching, including IELTS preparation, conversation practice, and academic writing.
+${teacher.certifications?.length ? `I am certified in ${teacher.certifications.join(', ')}. ` : ''}${teacher.languages?.length ? `I speak ${teacher.languages.join(', ')}.` : ''}
 
 I am excited about the opportunity to join ${school} in ${city}. I would welcome the opportunity to discuss how my skills and experience can contribute to your team.
 

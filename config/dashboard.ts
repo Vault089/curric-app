@@ -18,6 +18,7 @@ export interface NavItem {
   icon: keyof typeof iconComponents;
   label: string;
   disabled?: boolean;
+  role?: 'teacher' | 'school';
 }
 
 export const iconComponents = {
@@ -33,10 +34,9 @@ export const iconComponents = {
   Users
 };
 
-export const navConfig = [
-  { href: '/dashboard', icon: 'Inbox', label: 'Dashboard' },
-  { href: '/dashboard/applicants', icon: 'Users', label: 'Applicants' },
-  { href: '/dashboard/applications', icon: 'Send', label: 'My Applications' },
-  { href: '/dashboard/jobs', icon: 'Briefcase', label: 'Job Listings' },
+export const navConfig: NavItem[] = [
+  { href: '/dashboard/applicants', icon: 'Users', label: 'Applicants', role: 'school' },
+  { href: '/dashboard/applications', icon: 'Send', label: 'My Applications', role: 'teacher' },
+  { href: '/dashboard/jobs', icon: 'Briefcase', label: 'Job Listings', role: 'school' },
   { href: '/dashboard/profile', icon: 'User', label: 'My Profile' },
 ];

@@ -9,26 +9,26 @@ export const faqItems = [
   {
     question: 'Do I need to be a native English speaker to use Curric.app?',
     answer:
-      'No! Curric.app is specifically designed for non-native English teachers. We partner with schools and institutions that value diverse teaching perspectives and qualifications.'
+      'No! Curric.app is specifically designed for non-native English teachers. Visa and hiring rules differ by country, so check the requirements on each job.'
   },
   {
     question: 'What qualifications do I need to teach English in Asia?',
     answer:
-      'Requirements vary by country and institution, but most positions require a bachelor\'s degree and a TEFL/TESOL/CELTA certification. Some countries also require visa sponsorship. Our job listings clearly show requirements for each position.'
+      'Requirements vary by country and institution, but most positions require a bachelor\'s degree and a TEFL/TESOL/CELTA certification. You will usually need a work permit too. Check the requirements on each job.'
   },
   {
     question: 'How does the smart matching work?',
     answer:
-      'Our algorithm considers your qualifications, experience, preferred countries, salary expectations, and teaching style to match you with schools that are the best fit. You\'ll receive personalized job recommendations in your dashboard.'
+      'We compare your qualifications, experience, preferred countries and salary expectations with each job. Sign in and fill in your profile to see recommended jobs on the jobs page.'
   },
   {
     question: 'Can I apply to multiple jobs at once?',
     answer:
-      'Yes! With our Direct Applications feature, you can apply to multiple positions with one click each. Your profile and qualifications are shared automatically with each school.'
+      'Yes. You can apply to as many jobs as you like, one at a time. Each school you apply to can see your profile and CV.'
   },
   {
     question: 'How do I know if a school is legitimate?',
     answer:
-      'We vet every school and institution on our platform. Each listing includes verified information about the school, and we encourage teachers to leave reviews after their experience.'
+      'Look for the verified mark next to a school\'s name. Not every school has been checked, so research the employer, speak to current teachers and read the contract before you accept.'
   }
 ];

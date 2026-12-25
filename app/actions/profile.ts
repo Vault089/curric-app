@@ -77,8 +77,7 @@ export async function uploadCV(file: File) {
     return { error: 'Not authenticated', url: null }
   }
 
-  const fileExt = file.name.split('.').pop()
-  const filePath = `${user.id}/cv.${fileExt}`
+  const filePath = `${user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]+/g, '-').slice(-80)}`
 
   const { error } = await supabase.storage
     .from('teacher-docs')
@@ -89,24 +88,29 @@ export async function uploadCV(file: File) {
     return { error: error.message, url: null }
   }
 
-  const { data: { publicUrl } } = supabase.storage
-    .from('teacher-docs')
-    .getPublicUrl(filePath)
+  const { data: previous } = await supabase
+    .from('teacher_profiles')
+    .select('cv_url')
+    .eq('id', user.id)
+    .single()
 
-  const urlWithCacheBust = `${publicUrl}?t=${Date.now()}`
-
-  // Update the profile with the new CV URL
+  // The bucket is private: store the path, and open it through /api/cv.
   const { error: updateError } = await supabase
     .from('teacher_profiles')
-    .update({ cv_url: urlWithCacheBust, updated_at: new Date().toISOString() })
+    .update({ cv_url: filePath, updated_at: new Date().toISOString() })
     .eq('id', user.id)
 
   if (updateError) {
-    console.error('Error updating profile with CV URL:', updateError)
+    console.error('Error updating profile with CV path:', updateError)
+    return { error: 'Your CV could not be saved.', url: null }
+  }
+
+  if (previous?.cv_url) {
+    await supabase.storage.from('teacher-docs').remove([previous.cv_url])
   }
 
   revalidatePath('/dashboard/profile')
-  return { url: urlWithCacheBust, error: null }
+  return { url: `/api/cv/${user.id}`, error: null }
 }
 
 export async function uploadAvatar(file: File) {

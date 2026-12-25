@@ -1,15 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
-import { Star } from 'lucide-react';
 import Particles from '@/components/magicui/particles';
 import Ripple from '@/components/magicui/ripple';
 import AnimatedGradientText from '@/components/magicui/animated-shiny-text';
 import { ArrowRightIcon } from '@radix-ui/react-icons';
 import { useTheme } from 'next-themes';
-import { useState, useEffect } from 'react';
 
 export default function HeroSection() {
   const { theme } = useTheme();
@@ -41,7 +38,7 @@ export default function HeroSection() {
                     `inline animate-gradient bg-gradient-to-r from-[#b76a24] via-[#6a24b7] to-[#b76a24] bg-[length:var(--bg-size)_100%] bg-clip-text text-transparent`,
                   )}
                 >
-                  Trusted by teachers across Asia
+                  Teaching jobs across Asia
                 </span>
                 <ArrowRightIcon className="ml-2 size-4 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
               </AnimatedGradientText>
@@ -64,21 +61,6 @@ export default function HeroSection() {
             >
               Create Profile
             </Link>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-2 w-full">
-            <div className="flex flex-col mt-2">
-              <div className="flex flex-row justify-center sm:justify-start">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="fill-yellow-200 text-yellow-300 size-5"
-                  />
-                ))}
-              </div>
-              <span className="text-xs font-semibold">
-                Join 2,500+ teachers finding jobs in Asia
-              </span>
-            </div>
           </div>
         </div>
       </div>

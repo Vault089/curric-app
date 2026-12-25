@@ -15,37 +15,18 @@ export async function POST(request: Request) {
   // Get teacher profile (from auth)
   const { data: { user } } = await supabase.auth.getUser();
   
-  let teacher = null;
-  if (user) {
-    const { data } = await supabase
-      .from('teacher_profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-    teacher = data;
-    
-    // Fetch CV content if available
-    if (teacher?.cv_url) {
-      try {
-        const cvResponse = await fetch(teacher.cv_url);
-        if (cvResponse.ok) {
-          const cvText = await cvResponse.text();
-          teacher.cv_content = cvText.substring(0, 3000); // Limit to 3KB
-        }
-      } catch (e) {
-        console.log('Could not fetch CV content');
-      }
-    }
+  if (!user) {
+    return NextResponse.json({ error: 'You must be signed in to apply' }, { status: 401 });
   }
 
+  const { data: teacher } = await supabase
+    .from('teacher_profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle();
+
   if (!teacher) {
-    teacher = {
-      full_name: 'Teacher',
-      nationality: '',
-      languages: ['English'],
-      years_experience: 0,
-      certifications: [],
-    };
+    return NextResponse.json({ error: 'Only teacher accounts can apply for jobs' }, { status: 403 });
   }
 
   // Get job details

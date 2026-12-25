@@ -33,16 +33,16 @@ export async function POST(request: Request) {
   }
 
   // Validate file size (5MB max)
-  if (file.size > 5 * 1024 * 1024) {
+  if (file.size > 4 * 1024 * 1024) {
     return NextResponse.json(
-      { error: 'Image must be under 5MB' },
+      { error: 'Image must be under 4MB' },
       { status: 400 }
     );
   }
 
   // Upload to Supabase Storage
   const fileExt = file.name.split('.').pop();
-  const filePath = `school-logos/${user.id}.${fileExt}`;
+  const filePath = `${user.id}/logo.${fileExt}`;
 
   const { error: uploadError } = await supabase.storage
     .from('avatars')

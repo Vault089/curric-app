@@ -16,6 +16,7 @@ import { Settings, User } from 'lucide-react';
 import { Navbar } from '@/components/dashboard-navbar';
 import Sidebar from '@/components/dashboard-sidebar';
 import { redirect } from 'next/navigation';
+import { getAccountRole } from '@/utils/supabase/role';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -34,6 +35,9 @@ export default async function DashboardLayout({
     return redirect('/signin');
   }
 
+  const role = await getAccountRole(supabase);
+  const navItems = navConfig.filter((item) => !item.role || item.role === role);
+
   // In case you want to get the current pathname in Server.
   // This corresponds to a middleware setting, copy the middleware in root when you use this.
 
@@ -43,7 +47,7 @@ export default async function DashboardLayout({
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
-        <Sidebar navConfig={navConfig as NavItem[]} />
+        <Sidebar navConfig={navItems} />
         <nav className="mt-auto flex flex-col items-center gap-2 px-2 sm:py-5">
           <TooltipProvider>
             <Tooltip>
@@ -78,7 +82,7 @@ export default async function DashboardLayout({
         </nav>
       </aside>
       <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
-        <Navbar userDetails={userDetails} navConfig={navConfig as NavItem[]} />
+        <Navbar userDetails={userDetails} navConfig={navItems} />
         <main className="grid flex-1 items-start p-4 sm:px-6 sm:py-0 md:gap-8">
           {children}
         </main>

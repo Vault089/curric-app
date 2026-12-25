@@ -1,119 +1,107 @@
-// @ts-nocheck
-/**
- * Email notification helper for Curric.app
- * Sends emails via the local Gmail SMTP sender (Python script)
- */
-import { execSync } from 'child_process';
-
-const GMAIL_SENDER = '/home/amrba/.hermes/scripts/gmail_sender.py';
-const PYTHON = '/home/amrba/.hermes/hermes-agent/venv/bin/python3';
+import { getURL } from '@/utils/helpers';
 
 export interface NotificationParams {
   to: string;
   subject: string;
   body: string;
-  cc?: string[];
+  replyTo?: string;
 }
 
+const RULE = '-'.repeat(48);
+const oneLine = (text: string) => text.replace(/[\r\n]+/g, ' ').trim();
+
+/** Sends a plain text email through Resend. Returns false if it was not sent. */
 export async function sendEmail(params: NotificationParams): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+
+  if (!apiKey || !from) {
+    console.warn('Email not sent: RESEND_API_KEY and EMAIL_FROM are not set');
+    return false;
+  }
+
   try {
-    const ccArg = params.cc?.length ? `"${params.cc.join(',')}"` : 'None';
-    const script = `
-import sys
-sys.path.insert(0, '/home/amrba/.hermes/scripts')
-import gmail_sender
-result = gmail_sender.send(
-    to=${JSON.stringify(params.to)},
-    subject=${JSON.stringify(params.subject)},
-    body=${JSON.stringify(params.body)},
-    cc=${ccArg}
-)
-print('Sent:', result)
-`;
-    
-    const result = execSync(`${PYTHON} -c "${script.replace(/"/g, '\\"').replace(/\n/g, '\\n')}"`, {
-      timeout: 15000,
-      encoding: 'utf-8',
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from,
+        to: [params.to],
+        subject: oneLine(params.subject),
+        text: params.body,
+        ...(params.replyTo ? { reply_to: params.replyTo } : {})
+      }),
+      signal: AbortSignal.timeout(10_000)
     });
-    
-    console.log('Email sent:', result.trim());
+
+    if (!response.ok) {
+      console.error('Email not sent: provider returned', response.status);
+      return false;
+    }
     return true;
-  } catch (err) {
-    console.error('Email send failed:', err.message);
+  } catch (error) {
+    console.error('Email not sent:', error);
     return false;
   }
 }
 
 export function buildApplicationNotification(params: {
+  schoolEmail: string;
   teacherName: string;
   teacherEmail: string;
   jobTitle: string;
   schoolName: string;
   coverLetter: string;
-  profileUrl?: string;
 }): NotificationParams {
-  const { teacherName, teacherEmail, jobTitle, schoolName, coverLetter, profileUrl } = params;
-  
+  const { schoolEmail, teacherName, teacherEmail, jobTitle, schoolName, coverLetter } = params;
+
   return {
-    to: teacherEmail,
-    subject: `New Application: ${teacherName} applied for ${jobTitle}`,
+    to: schoolEmail,
+    replyTo: teacherEmail || undefined,
+    subject: `New application: ${teacherName} for ${jobTitle}`,
     body: `Hi ${schoolName},
 
-A new teacher has applied for the ${jobTitle} position.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-APPLICANT DETAILS
-Name: ${teacherName}
-Email: ${teacherEmail}
-${profileUrl ? `Profile: ${profileUrl}` : ''}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
+${teacherName} has applied for ${jobTitle}.
+${teacherEmail ? `\nEmail: ${teacherEmail}\n` : ''}
+${RULE}
 COVER LETTER
+
 ${coverLetter}
+${RULE}
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+See the profile and CV, and update the status: ${getURL('/dashboard/applicants')}
 
-This application was submitted through Curric.app
-https://curric-app.vercel.app`,
+Curric.app`
   };
 }
 
 export function buildTeacherConfirmation(params: {
   teacherName: string;
+  teacherEmail: string;
   jobTitle: string;
   schoolName: string;
   country: string;
-  city?: string;
+  city?: string | null;
 }): NotificationParams {
-  const { teacherName, jobTitle, schoolName, country, city } = params;
-  
+  const { teacherName, teacherEmail, jobTitle, schoolName, country, city } = params;
+
   return {
-    to: '',  // Will be filled with teacher's email
-    subject: `Application Submitted: ${jobTitle} at ${schoolName}`,
+    to: teacherEmail,
+    subject: `Application submitted: ${jobTitle} at ${schoolName}`,
     body: `Hi ${teacherName},
 
-Your application has been submitted successfully!
+Your application has been submitted.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-JOB DETAILS
 Position: ${jobTitle}
 School: ${schoolName}
 Location: ${city ? `${city}, ${country}` : country}
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Track it here: ${getURL('/dashboard/applications')}
 
-Your cover letter has been sent to the school. You can track the status of your application in your dashboard.
-
-Dashboard: https://curric-app.vercel.app/dashboard/applications
-
-Good luck! 🍀
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Curric.app — Find your next teaching position
-https://curric-app.vercel.app`,
+Good luck!
+Curric.app`
   };
 }

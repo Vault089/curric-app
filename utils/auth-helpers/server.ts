@@ -8,7 +8,7 @@ import { getURL, getErrorRedirect, getStatusRedirect } from '@/utils/helpers';
 import { getAuthTypes } from '@/utils/auth-helpers/settings';
 
 function isValidEmail(email: string) {
-  const regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return regex.test(email);
 }
 
@@ -148,7 +148,9 @@ export async function signInWithPassword(formData: FormData) {
     );
   } else if (data.user) {
     cookieStore.set('preferredSignInView', 'password_signin', { path: '/' });
-    redirectPath = getStatusRedirect('/', 'Success!', 'You are now signed in.');
+    // Only follow paths on this site.
+    const next = String(formData.get('next') || '');
+    redirectPath = /^\/(?![\/\\])/.test(next) ? next : '/dashboard';
   } else {
     redirectPath = getErrorRedirect(
       '/signin',
@@ -160,87 +162,18 @@ export async function signInWithPassword(formData: FormData) {
   return redirectPath;
 }
 
-export async function signUp(formData: FormData) {
-  const callbackURL = getURL('/auth/callback');
-
-  const email = String(formData.get('email')).trim();
-  const password = String(formData.get('password')).trim();
-  const name = String(formData.get('name') || '').trim();
-  const role = String(formData.get('role') || 'teacher').trim() as 'teacher' | 'school';
-  let redirectPath: string;
-
-  if (!isValidEmail(email)) {
-    return getErrorRedirect(
-      '/signup',
-      'Invalid email address.',
-      'Please try again.'
-    );
-  }
-
-  const supabase = createClient();
-  const { error, data } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: callbackURL,
-      data: {
-        full_name: name,
-        role: role
-      }
-    }
-  });
-
-  if (error) {
-    redirectPath = getErrorRedirect(
-      '/signup',
-      'Sign up failed.',
-      error.message
-    );
-  } else if (data.session) {
-    // Write role to users table
-    if (data.user) {
-      await supabase.from('users').upsert({
-        id: data.user.id,
-        full_name: name,
-        role: role
-      }).select();
-    }
-    // Redirect based on role
-    redirectPath = role === 'school'
-      ? getStatusRedirect('/dashboard/jobs', 'Success!', 'You are now signed in.')
-      : getStatusRedirect('/dashboard/profile', 'Success!', 'You are now signed in.');
-  } else if (
-    data.user &&
-    data.user.identities &&
-    data.user.identities.length == 0
-  ) {
-    redirectPath = getErrorRedirect(
-      '/signup',
-      'Sign up failed.',
-      'There is already an account associated with this email address. Try resetting your password.'
-    );
-  } else if (data.user) {
-    // Email confirmation required — store role in metadata for later
-    redirectPath = getStatusRedirect(
-      '/',
-      'Success!',
-      'Please check your email for a confirmation link. You may now close this tab.'
-    );
-  } else {
-    redirectPath = getErrorRedirect(
-      '/signup',
-      'Hmm... Something went wrong.',
-      'You could not be signed up.'
-    );
-  }
-
-  return redirectPath;
-}
-
 export async function updatePassword(formData: FormData) {
   const password = String(formData.get('password')).trim();
   const passwordConfirm = String(formData.get('passwordConfirm')).trim();
   let redirectPath: string;
+
+  if (password.length < 8) {
+    return getErrorRedirect(
+      '/update_password',
+      'Your password could not be updated.',
+      'Use at least 8 characters.'
+    );
+  }
 
   if (password !== passwordConfirm) {
     return getErrorRedirect(
@@ -262,11 +195,7 @@ export async function updatePassword(formData: FormData) {
       error.message
     );
   } else if (data.user) {
-    redirectPath = getStatusRedirect(
-      '/',
-      'Success!',
-      'Your password has been updated.'
-    );
+    redirectPath = '/dashboard';
   } else {
     redirectPath = getErrorRedirect(
       '/update_password',

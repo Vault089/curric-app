@@ -44,3 +44,8 @@ certificates
 .env
 node_modules/
 .next/
+
+# never commit env files or backups of them
+.env*
+!.env.example
+!.env.local.example

@@ -47,7 +47,7 @@ export default function Page(): React.ReactElement {
             Curric.app Blog
           </h1>
           <p className="text-sm md:text-base">
-            Teaching tips, job market insights, and stories from ESL teachers across Asia
+            Practical tips for teachers looking for work in Asia
           </p>
         </div>
         <div className="mt-2 grid grid-cols-1 border md:grid-cols-3 lg:grid-cols-4 rounded-b-lg">
