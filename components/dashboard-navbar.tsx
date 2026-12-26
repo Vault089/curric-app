@@ -10,11 +10,9 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage
 } from '@/components/ui/breadcrumb';
-import { Input } from '@/components/ui/input';
-
 import { UserAccountNav } from '@/components/user-account-nav';
 import Link from 'next/link';
-import { Package2, Search, Settings, Menu } from 'lucide-react';
+import { Package2, Settings, Menu } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import { NavItem, iconComponents } from '@/config/dashboard';
@@ -40,12 +38,12 @@ export function Navbar({
         <SheetContent side="left" className="sm:max-w-xs">
           <nav className="grid gap-6 text-lg font-medium">
             <Link
-              href="#"
+              href="/"
               className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:text-base"
               prefetch={false}
             >
               <Package2 className="h-5 w-5 transition-all group-hover:scale-110" />
-              <span className="sr-only">Acme Inc</span>
+              <span className="sr-only">Curric.app</span>
             </Link>
             {navConfig.map(
               (
@@ -71,7 +69,7 @@ export function Navbar({
               }
             )}
             <Link
-              href="#"
+              href="/dashboard/settings"
               className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
               prefetch={false}
             >
@@ -99,10 +97,10 @@ export function Navbar({
                 <BreadcrumbSeparator />
                 <BreadcrumbLink asChild>
                   <Link
-                    href={`/${pathname
+                    href={pathname
                       .split('/')
-                      .slice(0, index + 2)
-                      .join('/')}`}
+                      .slice(0, index + 3)
+                      .join('/')}
                     prefetch={false}
                   >
                     {segment.charAt(0).toUpperCase() + segment.slice(1)}
@@ -112,15 +110,9 @@ export function Navbar({
             ))}
         </BreadcrumbList>
       </Breadcrumb>
-      <div className="relative ml-auto flex-1 md:grow-0">
-        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder="Search..."
-          className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[336px]"
-        />
+      <div className="ml-auto">
+        <UserAccountNav user={userDetails} />
       </div>
-      <UserAccountNav user={userDetails} />
     </header>
   );
 }

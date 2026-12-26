@@ -223,7 +223,9 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
       const previewUrl = URL.createObjectURL(file)
       setAvatarPreview(previewUrl)
 
-      const result = await uploadAvatar(file)
+      const upload = new FormData()
+      upload.set('file', file)
+      const result = await uploadAvatar(upload)
       if (result.error) {
         toast({ title: 'Upload failed', description: result.error, variant: 'destructive' })
       } else if (result.url) {
@@ -261,7 +263,9 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
     setIsUploading('cv')
     try {
       setCvName(file.name)
-      const result = await uploadCV(file)
+      const upload = new FormData()
+      upload.set('file', file)
+      const result = await uploadCV(upload)
       if (result.error) {
         toast({ title: 'Upload failed', description: result.error, variant: 'destructive' })
         setCvName('')
@@ -350,7 +354,7 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
                 {avatarPreview ? 'Change Photo' : 'Upload Photo'}
               </Button>
               <p className="text-xs text-muted-foreground">
-                JPG, PNG or WebP. Max 5MB.
+                JPG, PNG or WebP. Max 4MB.
               </p>
             </div>
           </div>
@@ -615,7 +619,7 @@ export default function ProfileEditor({ profile }: ProfileEditorProps) {
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            PDF or Word document. Max 10MB.
+            PDF or Word document. Max 4MB.
           </p>
         </CardContent>
       </Card>

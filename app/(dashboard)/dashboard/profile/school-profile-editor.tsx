@@ -2,7 +2,6 @@
 
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -18,11 +17,9 @@ import {
 import { toast } from '@/components/ui/use-toast'
 import {
   Save,
-  Eye,
   Upload,
   Building2,
   Loader2,
-  ExternalLink,
   Globe,
   Mail,
   Phone,
@@ -170,13 +167,6 @@ export default function SchoolProfileEditor({ profile }: SchoolProfileEditorProp
           </p>
         </div>
         <div className="flex gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/profile/${profile.id}`} target="_blank">
-              <Eye className="h-4 w-4 mr-1.5" />
-              Preview
-              <ExternalLink className="h-3 w-3 ml-1" />
-            </Link>
-          </Button>
           <Button size="sm" onClick={handleSave} disabled={isSaving}>
             {isSaving ? (
               <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />

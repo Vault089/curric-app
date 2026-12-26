@@ -69,7 +69,13 @@ export async function updateProfile(data: ProfileFormData) {
   return { success: true }
 }
 
-export async function uploadCV(file: File) {
+// Files reach a server action only inside FormData.
+export async function uploadCV(formData: FormData) {
+  const file = formData.get('file')
+  if (!(file instanceof File) || !file.size) {
+    return { error: 'Please choose a file.', url: null }
+  }
+
   const supabase = createClient() as any
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -113,7 +119,12 @@ export async function uploadCV(file: File) {
   return { url: `/api/cv/${user.id}`, error: null }
 }
 
-export async function uploadAvatar(file: File) {
+export async function uploadAvatar(formData: FormData) {
+  const file = formData.get('file')
+  if (!(file instanceof File) || !file.size) {
+    return { error: 'Please choose an image.', url: null }
+  }
+
   const supabase = createClient() as any
   const { data: { user } } = await supabase.auth.getUser()
 

@@ -79,7 +79,7 @@ export function CreateJobForm() {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSubmit = async (statusOverride?: string) => {
+  const handleSubmit = async (statusOverride?: 'draft' | 'active') => {
     setError(null)
 
     if (!formData.title.trim()) return setError('Job title is required')
@@ -93,15 +93,18 @@ export function CreateJobForm() {
     }
 
     setLoading(true)
-    const result = await createJobListing(submitData)
-    setLoading(false)
-
-    if ('error' in result && result.error) {
-      setError(result.error)
-      return
+    try {
+      const result = await createJobListing(submitData)
+      if ('error' in result && result.error) {
+        setError(result.error)
+        return
+      }
+      router.push('/dashboard/jobs')
+    } catch {
+      setError('Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
     }
-
-    router.push('/dashboard/jobs')
   }
 
   return (
@@ -319,7 +322,7 @@ export function CreateJobForm() {
         <Button
           type="button"
           variant="outline"
-          onClick={() => setFormData((prev) => ({ ...prev, status: 'draft' }))}
+          onClick={() => handleSubmit('draft')}
           disabled={loading}
         >
           Save as Draft
@@ -327,11 +330,7 @@ export function CreateJobForm() {
         <div className="flex items-center gap-3">
           <Button
             type="button"
-            variant="outline"
-            onClick={() => {
-              setFormData((prev) => ({ ...prev, status: 'draft' }))
-              handleSubmit(new Event('submit') as any)
-            }}
+            onClick={() => handleSubmit('active')}
             disabled={loading}
           >
             Publish Now

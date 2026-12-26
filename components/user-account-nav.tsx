@@ -1,6 +1,6 @@
 'use client';
 
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { createClient } from '@/utils/supabase/client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -13,9 +13,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Database } from '@/types/db';
 import { User } from '@/types/main'
 import Image from "next/image"
+import { User as UserIcon } from 'lucide-react'
 
 interface UserAccountNavProps extends React.HTMLAttributes<HTMLDivElement> {
   user: {
@@ -28,7 +28,7 @@ interface UserAccountNavProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function UserAccountNav({ user }: UserAccountNavProps) {
   const router = useRouter()
-  const supabase = createClientComponentClient<Database>()
+  const supabase = createClient()
 
   const handleSignOut = async () => {
     await supabase.auth.signOut()
@@ -44,14 +44,19 @@ export function UserAccountNav({ user }: UserAccountNavProps) {
         size="icon"
         className="overflow-hidden rounded-full"
       >
-        <Image
-          src={`${user?.avatar_url || "/placeholder-user.jpg"}?t=${Date.now()}`}
-          width={36}
-          height={36}
-          alt="Avatar"
-          className="overflow-hidden rounded-full"
-          unoptimized
-        />
+        <span className="sr-only">Account menu</span>
+        {user?.avatar_url ? (
+          <Image
+            src={user.avatar_url}
+            width={36}
+            height={36}
+            alt=""
+            className="overflow-hidden rounded-full"
+            unoptimized
+          />
+        ) : (
+          <UserIcon className="h-5 w-5" />
+        )}
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
@@ -60,11 +65,6 @@ export function UserAccountNav({ user }: UserAccountNavProps) {
       <DropdownMenuItem>
         <Link href="/dashboard/settings" className="flex items-center w-full">
           Settings
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <Link href="/dashboard/support" className="flex items-center w-full">
-          Support
         </Link>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
