@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import {
@@ -93,8 +94,10 @@ export function Navbar({
             .filter(Boolean)
             .slice(1)
             .map((segment, index) => (
-              <BreadcrumbItem key={index}>
+              // The separator is its own list item, so it sits beside the link's item.
+              <Fragment key={index}>
                 <BreadcrumbSeparator />
+                <BreadcrumbItem>
                 <BreadcrumbLink asChild>
                   <Link
                     href={pathname
@@ -106,7 +109,8 @@ export function Navbar({
                     {segment.charAt(0).toUpperCase() + segment.slice(1)}
                   </Link>
                 </BreadcrumbLink>
-              </BreadcrumbItem>
+                </BreadcrumbItem>
+              </Fragment>
             ))}
         </BreadcrumbList>
       </Breadcrumb>
