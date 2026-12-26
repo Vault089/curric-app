@@ -108,6 +108,10 @@ export async function deleteJobListing(jobId: string) {
     .eq('school_id', user.id)
 
   if (error) {
+    // Applications keep a link to their job, so the database refuses to delete it.
+    if (error.code === '23503') {
+      return { error: 'Teachers have applied to this job, so it cannot be deleted. Close it instead.' }
+    }
     return { error: error.message }
   }
 

@@ -64,7 +64,6 @@ export default async function DashboardJobsPage() {
     total: jobs?.length || 0,
     active: jobs?.filter((j) => j.status === 'active').length || 0,
     draft: jobs?.filter((j) => j.status === 'draft').length || 0,
-    totalViews: jobs?.reduce((sum, j) => sum + (j.views || 0), 0) || 0,
     totalApplications: jobs?.reduce((sum, j) => sum + (j.applications_count || 0), 0) || 0,
   }
 
@@ -101,8 +100,8 @@ export default async function DashboardJobsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Total Views</CardDescription>
-            <CardTitle className="text-2xl">{stats.totalViews}</CardTitle>
+            <CardDescription>Drafts</CardDescription>
+            <CardTitle className="text-2xl">{stats.draft}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
