@@ -88,6 +88,7 @@ export default function ApplyPage({ params }: ApplyPageProps) {
       }
 
       setIsSubmitted(true);
+      window.scrollTo(0, 0);
     } catch (err: any) {
       setError(err.message || 'Something went wrong');
     } finally {

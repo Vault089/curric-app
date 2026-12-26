@@ -13,7 +13,7 @@ export default async function MarketingLayout({
 }: MarketingLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col items-center w-full">
-      <CircularNavigation items={marketingConfig.mainNav} user={false} />
+      <CircularNavigation items={marketingConfig.mainNav} />
       <main className="flex-1">{children}</main>
       <FooterPrimary />
     </div>

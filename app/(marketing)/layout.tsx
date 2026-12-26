@@ -10,13 +10,9 @@ interface MarketingLayoutProps {
 export default async function MarketingLayout({
   children
 }: MarketingLayoutProps) {
-  // Removed getUser() — it was using the client-side Supabase client which
-  // fails in SSR on Vercel, causing 500 on all public pages.
-  // The nav doesn't actually need the user object for public pages.
-
   return (
     <div className="flex min-h-screen flex-col items-center w-full">
-      <CircularNavigation items={marketingConfig.mainNav} user={false} />
+      <CircularNavigation items={marketingConfig.mainNav} />
       <main className="flex-1">{children}</main>
       <FooterPrimary />
     </div>

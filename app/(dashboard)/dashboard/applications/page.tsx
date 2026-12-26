@@ -65,6 +65,14 @@ export default async function ApplicationsPage() {
     .eq('teacher_id', user.id)
     .order('created_at', { ascending: false });
 
+  const { data: savedJobs } = await supabase
+    .from('saved_jobs')
+    .select('id, job_listings (id, title, country, city)')
+    .eq('teacher_id', user.id)
+    .order('created_at', { ascending: false });
+  // Unpublished jobs are hidden from teachers, so their details come back empty.
+  const saved = (savedJobs ?? []).filter((row) => row.job_listings);
+
   const stats = {
     total: applications?.length || 0,
     pending: applications?.filter(a => a.status === 'pending').length || 0,
@@ -188,6 +196,28 @@ export default async function ApplicationsPage() {
           )}
         </CardContent>
       </Card>
+
+      {saved.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Saved Jobs</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {saved.map(({ id, job_listings: job }) => (
+                <li key={id} className="py-3">
+                  <Link href={`/jobs/${job.id}`} className="font-medium hover:underline">
+                    {job.title}
+                  </Link>
+                  <p className="text-sm text-muted-foreground">
+                    {job.city ? `${job.city}, ${job.country}` : job.country}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
